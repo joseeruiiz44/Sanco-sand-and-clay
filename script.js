@@ -67,9 +67,51 @@ if (savedLanguage === 'en' || savedLanguage === 'es') {
 
 const quoteForm = document.querySelector('.quote-form');
 const formLanguage = document.getElementById('form_language');
-if (quoteForm && formLanguage) {
-  quoteForm.addEventListener('submit', function () {
-    formLanguage.value = document.documentElement.lang === 'es' ? 'Español' : 'English';
+
+if (quoteForm) {
+  const quoteStatus = quoteForm.querySelector('.quote-form-status');
+  const submitButton = quoteForm.querySelector('button[type="submit"]');
+
+  if (window.emailjs) {
+    emailjs.init({ publicKey: 'QD9Qbio8rNjyWvMvH' });
+  }
+
+  quoteForm.addEventListener('submit', async function (event) {
+    event.preventDefault();
+
+    const language = document.documentElement.lang === 'es' ? 'es' : 'en';
+    if (formLanguage) formLanguage.value = language === 'es' ? 'Español' : 'English';
+
+    if (!window.emailjs) {
+      if (quoteStatus) quoteStatus.textContent = language === 'es'
+        ? 'No se pudo conectar el servicio de cotizaciones. Inténtelo de nuevo más tarde.'
+        : 'The quote service could not connect. Please try again later.';
+      return;
+    }
+
+    if (submitButton) {
+      submitButton.disabled = true;
+      submitButton.textContent = language === 'es' ? 'Enviando...' : 'Sending...';
+    }
+    if (quoteStatus) quoteStatus.textContent = '';
+
+    try {
+      await emailjs.sendForm('service_qjnf9v9', 'template_u6z8rtg', quoteForm);
+      if (quoteStatus) quoteStatus.textContent = language === 'es'
+        ? '¡Gracias! Sanco Sand and Clay recibió su solicitud de cotización. Nos comunicaremos con usted pronto.'
+        : 'Thank you! Sanco Sand and Clay received your quote request. We will contact you soon.';
+      quoteForm.reset();
+    } catch (error) {
+      console.error('Sanco quote submission failed:', error);
+      if (quoteStatus) quoteStatus.textContent = language === 'es'
+        ? 'No pudimos enviar su solicitud. Por favor, inténtelo de nuevo o llámenos.'
+        : 'We could not send your request. Please try again or call us.';
+    } finally {
+      if (submitButton) {
+        submitButton.disabled = false;
+        submitButton.textContent = language === 'es' ? 'Enviar Solicitud' : 'Send Quote Request';
+      }
+    }
   });
 }
 

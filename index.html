@@ -316,12 +316,7 @@
           <p data-i18n="quoteText">Tell us what you need and we'll have the information needed to follow up.</p>
         </div>
 
-        <form class="quote-form" action="https://formsubmit.co/joseeruiiz44@outlook.com" method="POST">
-          <input type="hidden" name="_subject" value="New Sanco Sand & Clay Quote Request">
-          <input type="hidden" name="_cc" value="sancosandclay@yahoo.com, mrsancosandclay@yahoo.com">
-          <input type="hidden" name="_template" value="table">
-          <input type="hidden" name="_captcha" value="false">
-          <input type="hidden" name="_honey" style="display:none">
+        <form class="quote-form">
           <input type="hidden" name="form_language" id="form_language" value="English">
 
           <div class="quote-form-intro">
@@ -335,19 +330,19 @@
           <div class="quote-form-grid">
             <div class="field">
               <label for="name" data-i18n="nameLabel">Name</label>
-              <input id="name" name="Name" type="text" placeholder="Your name" data-i18n-placeholder="namePlaceholder" autocomplete="name" required>
+              <input id="name" name="customer_name" type="text" placeholder="Your name" data-i18n-placeholder="namePlaceholder" autocomplete="name" required>
             </div>
             <div class="field">
               <label for="phone" data-i18n="phoneLabel">Phone</label>
-              <input id="phone" name="Phone" type="tel" placeholder="Your phone number" data-i18n-placeholder="phonePlaceholder" autocomplete="tel" required>
+              <input id="phone" name="phone" type="tel" placeholder="Your phone number" data-i18n-placeholder="phonePlaceholder" autocomplete="tel" required>
             </div>
             <div class="field">
               <label for="email" data-i18n="emailLabel">Email</label>
-              <input id="email" name="Email" type="email" placeholder="Your email address" data-i18n-placeholder="emailPlaceholder" autocomplete="email" required>
+              <input id="email" name="customer_email" type="email" placeholder="Your email address" data-i18n-placeholder="emailPlaceholder" autocomplete="email" required>
             </div>
             <div class="field">
               <label for="service" data-i18n="serviceLabel">What do you need?</label>
-              <select id="service" name="Service" required>
+              <select id="service" name="service" required>
                 <option value="Delivery" data-en="Delivery" data-es="Entrega">Delivery</option>
                 <option value="Pickup & Removal" data-en="Pickup & Removal" data-es="Recogida y Retiro">Pickup & Removal</option>
                 <option value="Hauling" data-en="Hauling" data-es="Transporte">Hauling</option>
@@ -358,7 +353,7 @@
             </div>
             <div class="field">
               <label for="material" data-i18n="materialLabel">Material Needed</label>
-              <select id="material" name="Material Needed" required>
+              <select id="material" name="material" required>
                 <option value="Fill Dirt" data-en="Fill Dirt" data-es="Tierra de Relleno">Fill Dirt</option>
                 <option value="Topsoil" data-en="Topsoil" data-es="Tierra Vegetal">Topsoil</option>
                 <option value="Sand" data-en="Sand" data-es="Arena">Sand</option>
@@ -368,19 +363,19 @@
             </div>
             <div class="field">
               <label for="quantity" data-i18n="quantityLabel">Approximate Quantity</label>
-              <input id="quantity" name="Approximate Quantity" type="text" placeholder="Example: 2 loads" data-i18n-placeholder="quantityPlaceholder">
+              <input id="quantity" name="quantity" type="text" placeholder="Example: 2 loads" data-i18n-placeholder="quantityPlaceholder">
             </div>
             <div class="field">
               <label for="preferredDate" data-i18n="dateLabel">Preferred Date</label>
-              <input id="preferredDate" name="Preferred Date" type="date">
+              <input id="preferredDate" name="preferred_date" type="date">
             </div>
             <div class="field">
               <label for="location" data-i18n="locationLabel">Delivery / Jobsite Location</label>
-              <input id="location" name="Location" type="text" placeholder="City / ZIP code" data-i18n-placeholder="locationPlaceholder" autocomplete="street-address" required>
+              <input id="location" name="location" type="text" placeholder="City / ZIP code" data-i18n-placeholder="locationPlaceholder" autocomplete="street-address" required>
             </div>
             <div class="field full">
               <label for="message" data-i18n="detailsLabel">Project Details</label>
-              <textarea id="message" name="Project Details" rows="5" placeholder="Tell us what you're working on..." data-i18n-placeholder="detailsPlaceholder"></textarea>
+              <textarea id="message" name="project_details" rows="5" placeholder="Tell us what you're working on..." data-i18n-placeholder="detailsPlaceholder"></textarea>
             </div>
           </div>
 
@@ -390,6 +385,7 @@
           </div>
 
           <button class="button primary submit" type="submit" data-i18n="sendQuote">Send Quote Request</button>
+          <p class="quote-form-status" role="status" aria-live="polite"></p>
         </form>
       </div>
     </section>
@@ -427,6 +423,7 @@
     </div>
   </footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

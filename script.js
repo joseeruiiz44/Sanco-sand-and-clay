@@ -96,7 +96,7 @@ if (quoteForm) {
     if (quoteStatus) quoteStatus.textContent = '';
 
     try {
-      await emailjs.sendForm('service_qjnf9v9', 'template_u6z8rtg', quoteForm);
+      await emailjs.sendForm('service_qjnf9vq', 'template_u6z8rtg', quoteForm);
       if (quoteStatus) quoteStatus.textContent = language === 'es'
         ? '¡Gracias! Sanco Sand and Clay recibió su solicitud de cotización. Nos comunicaremos con usted pronto.'
         : 'Thank you! Sanco Sand and Clay received your quote request. We will contact you soon.';

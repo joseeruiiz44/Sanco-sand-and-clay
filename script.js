@@ -103,9 +103,12 @@ if (quoteForm) {
       quoteForm.reset();
     } catch (error) {
       console.error('Sanco quote submission failed:', error);
+      const errorDetail = error && (error.text || error.message)
+        ? String(error.text || error.message)
+        : 'Unknown EmailJS error';
       if (quoteStatus) quoteStatus.textContent = language === 'es'
-        ? 'No pudimos enviar su solicitud. Por favor, inténtelo de nuevo o llámenos.'
-        : 'We could not send your request. Please try again or call us.';
+        ? 'No se pudo enviar la solicitud (' + (error.status || 'error') + '): ' + errorDetail + '. Llámenos para solicitar una cotización.'
+        : 'Quote email failed (' + (error.status || 'error') + '): ' + errorDetail + '. Please call us to request a quote.';
     } finally {
       if (submitButton) {
         submitButton.disabled = false;

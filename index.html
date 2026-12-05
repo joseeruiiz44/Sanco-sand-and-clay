@@ -425,5 +425,27 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <script src="script.js"></script>
+<script>
+(function(){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+ try { if(sessionStorage.getItem('sancoIntroPlayed')) return; } catch(e){}
+ if(location.hash && location.hash !== '#top' && location.hash !== '#home') return;
+ const paths=['sanco-intro-bg.webp','sanco-drive.webp','sanco-wave.webp'];
+ Promise.all(paths.map(src=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=src;}))).then(images=>{
+ if(document.visibilityState==='hidden') return;
+ const overlay=document.createElement('div');overlay.setAttribute('aria-hidden','true');
+ overlay.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#100b07;display:grid;place-items:center;overflow:hidden;transition:opacity .45s;pointer-events:none';
+ const stage=document.createElement('div');stage.style.cssText='position:relative;width:min(100vw,177vh);aspect-ratio:553/307;background:url(sanco-intro-bg.webp) center/100% 100% no-repeat;';
+ overlay.append(stage);const robot=images[1];robot.style.cssText='position:absolute;width:24%;height:auto;left:0;top:0;transform-origin:center;filter:drop-shadow(0 8px 6px #0008)';stage.append(robot);document.body.append(overlay);
+ try{sessionStorage.setItem('sancoIntroPlayed','1')}catch(e){}
+ const points=[[7,49,1],[22,63,1],[48,65,1],[70,54,1],[74,30,.75],[58,10,.55],[35,9,.55],[14,23,.75],[7,49,1]];
+ const start=performance.now();let waving=false;
+ function frame(now){const t=(now-start)/1000;let x,y,s;if(t<3.5){const p=t/3.5*8;const i=Math.min(7,Math.floor(p));const f=p-i;[x,y,s]=points[i].map((v,j)=>v+(points[i+1][j]-v)*f);}else{[x,y,s]=points[8];if(!waving){robot.src=paths[2];waving=true;}}
+ robot.style.left=x+'%';robot.style.top=y+'%';robot.style.transform='scale('+s+') rotate('+(waving?Math.sin((t-3.5)*13)*4:Math.sin(t*24)*1.5)+'deg)';
+ if(t<4.8)requestAnimationFrame(frame);else{overlay.style.opacity='0';setTimeout(()=>overlay.remove(),500);}}
+ requestAnimationFrame(frame);setTimeout(()=>overlay.remove(),6000);
+ }).catch(()=>{});
+})();
+</script>
 </body>
 </html>

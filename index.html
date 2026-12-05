@@ -437,6 +437,7 @@
 if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 try{if(sessionStorage.getItem('sancoIntroPlayed'))return;}catch(e){}
 if(location.hash && !['#top','#home'].includes(location.hash))return;
+const cinematic=new Image();cinematic.alt='';cinematic.style.cssText='width:100%;height:100%;object-fit:contain;display:block';cinematic.onload=()=>{const old=document.getElementById('sanco-entry');if(old)old.remove();const screen=document.createElement('div');screen.id='sanco-cinematic';screen.setAttribute('aria-hidden','true');screen.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#100b08;display:grid;place-items:center;transition:opacity .5s';screen.append(cinematic);document.body.append(screen);setTimeout(()=>{screen.style.opacity='0';screen.style.pointerEvents='none';setTimeout(()=>screen.remove(),500)},4050);};cinematic.src='./images/sanco-intro.gif';
 const overlay=document.createElement('div');overlay.id='sanco-entry';overlay.setAttribute('aria-hidden','true');
 overlay.innerHTML=`<svg viewBox="0 0 800 520" xmlns="http://www.w3.org/2000/svg">
 <defs><radialGradient id="sky"><stop stop-color="#b46a29"/><stop offset="1" stop-color="#17100b"/></radialGradient><linearGradient id="metal" x2="0" y2="1"><stop stop-color="#fff4b9"/><stop offset=".48" stop-color="#e7a72b"/><stop offset="1" stop-color="#85500b"/></linearGradient><linearGradient id="shell" x2=".7" y2="1"><stop stop-color="#ffe77b"/><stop offset=".4" stop-color="#ffb600"/><stop offset="1" stop-color="#a75b00"/></linearGradient></defs>

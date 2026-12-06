@@ -435,21 +435,65 @@ try {
   const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;
   const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);
   const w=c.width,h=c.height,im=ctx.getImageData(0,0,w,h),d=im.data,n=w*h;
-  const seen=new Uint8Array(n),q=new Int32Array(n);let head=0,tail=0;
-  function visit(p){if(seen[p])return;const k=p*4,r=d[k],g=d[k+1],b=d[k+2],lo=Math.min(r,g,b),hi=Math.max(r,g,b);
-    if(d[k+3]<16||(lo>174&&hi-lo<32)){seen[p]=1;q[tail++]=p;}}
-  for(let x=0;x<w;x++){visit(x);visit((h-1)*w+x);}
-  for(let y=0;y<h;y++){visit(y*w);visit(y*w+w-1);}
-  // Transparent holes and exterior matte are also valid flood-fill seeds.
-  for(let p=0;p<n;p++)if(d[p*4+3]<16)visit(p);
-  while(head<tail){const p=q[head++],x=p%w,y=(p/w)|0;d[p*4+3]=0;
-    if(x>0)visit(p-1);if(x<w-1)visit(p+1);if(y>0)visit(p-w);if(y<h-1)visit(p+w);}
-  // Decontaminate the one-pixel antialiased rim without changing interior highlights.
-  for(let p=0;p<n;p++){if(seen[p])continue;const x=p%w,y=(p/w)|0,k=p*4;
-    if((x>0&&seen[p-1])||(x<w-1&&seen[p+1])||(y>0&&seen[p-w])||(y<h-1&&seen[p+w])){
-      const lo=Math.min(d[k],d[k+1],d[k+2]),hi=Math.max(d[k],d[k+1],d[k+2]);
-      if(lo>135&&hi-lo<55)d[k+3]=Math.round(d[k+3]*.35);
-    }}
+  const distance=new Uint8Array(n),queue=new Int32Array(n);
+  let head=0,tail=0;
+  function visitMatte(pixel){
+    if(distance[pixel])return;
+    const i=pixel*4,r=d[i],g=d[i+1],b=d[i+2];
+    const low=Math.min(r,g,b),high=Math.max(r,g,b);
+    // The source background warms near the floor.
+    const maxSpread=pixel>=w*h*.86?76:43;
+    if(d[i+3]<16||(low>155&&high-low<maxSpread)){
+      distance[pixel]=1;
+      queue[tail++]=pixel;
+    }
+  }
+  function visitNeighbors(pixel,visit){
+    const x=pixel%w,y=Math.floor(pixel/w);
+    for(let dy=Math.max(-1,-y);dy<=Math.min(1,h-y-1);dy++){
+      for(let dx=Math.max(-1,-x);dx<=Math.min(1,w-x-1);dx++){
+        if(dx||dy)visit(pixel+dx+dy*w);
+      }
+    }
+  }
+  for(let x=0;x<w;x++){visitMatte(x);visitMatte((h-1)*w+x);}
+  for(let y=0;y<h;y++){visitMatte(y*w);visitMatte(y*w+w-1);}
+  for(let pixel=0;pixel<n;pixel++)if(d[pixel*4+3]<16)visitMatte(pixel);
+  // Background enclosed by the excavator arm and the raised hand.
+  for(const [x,y] of [[275,504],[447,712],[1011,635]]){
+    visitMatte(Math.floor(y*h/1254)*w+Math.floor(x*w/1254));
+  }
+  while(head<tail){
+    const pixel=queue[head++];
+    d[pixel*4+3]=0;
+    visitNeighbors(pixel,visitMatte);
+  }
+
+  // Follow the cutout contour inward to catch the wider color fringe.
+  head=0;
+  const matteEnd=tail;
+  while(head<tail){
+    const pixel=queue[head++],depth=distance[pixel];
+    if(depth===5)continue;
+    visitNeighbors(pixel,neighbor=>{
+      if(distance[neighbor])return;
+      distance[neighbor]=depth+1;
+      queue[tail++]=neighbor;
+    });
+  }
+  for(let q=matteEnd;q<tail;q++){
+    const pixel=queue[q],i=pixel*4,r=d[i],g=d[i+1],b=d[i+2];
+    const spread=Math.max(r,g,b)-Math.min(r,g,b);
+    if(r<g||b>g+4||b<115||spread>64)continue;
+    const brightness=Math.min(1,(b-115)/60);
+    const neutrality=Math.min(1,(64-spread)/30);
+    const strength=brightness*neutrality*(6-distance[pixel])/4;
+    d[i+3]=Math.round(d[i+3]*(1-strength));
+    // Remove the warm-white spill from partially transparent edge pixels.
+    d[i]=Math.round(r*(1-strength*.40));
+    d[i+1]=Math.round(g*(1-strength*.47));
+    d[i+2]=Math.round(b*(1-strength*.54));
+  }
   ctx.putImageData(im,0,0);const clean=c.toDataURL('image/png');
   bot.querySelectorAll('image').forEach(el=>el.setAttribute('href',clean));
 }catch(e){console.warn('Mascot matte cleanup unavailable',e);}

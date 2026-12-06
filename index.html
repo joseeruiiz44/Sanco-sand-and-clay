@@ -451,27 +451,35 @@ function mountMascot(bot){
  ball(head,black,0,-.035,.31,.79,.54,.48);
  for(const side of [-1,1]){ball(head,gold,side*.91,0,0,.22,.34,.33);ball(head,black,side*1.02,0,.03,.12,.25,.24);ball(head,gold,side*1.09,0,.03,.06,.17,.16)}
  line(head,[[-.9,.12,0],[-.75,.57,0],[0,.77,0],[.75,.57,0],[.9,.12,0]],gold,.075);
- ball(head,gold,0,.63,-.03,.97,.13,.76);ball(head,white,0,.72,-.06,.83,.39,.63);
+ ball(head,gold,0,.57,.03,1.02,.12,.77);ball(head,white,0,.67,-.06,.89,.43,.67);ball(head,black,0,.78,.58,.22,.21,.12);ball(head,gold,0,.78,.66,.17,.17,.08);ball(head,purple,0,.78,.73,.12,.12,.045);
  const eyes=new T.Group();head.add(eyes);
  for(const x of [-.31,.31])line(eyes,[[x-.13,-.015,.735],[x,.12,.79],[x+.13,-.015,.735]],purple,.045);
  line(head,[[-.11,-.19,.77],[0,-.25,.79],[.11,-.19,.77]],purple,.027);
- const badge=ball(head,gold,0,.52,.53,.19,.15,.07);
- const cv=document.createElement('canvas');cv.width=cv.height=128;const ctx=cv.getContext('2d');ctx.fillStyle='#17101d';ctx.font='bold 76px Georgia';ctx.textAlign='center';ctx.fillText('S',64,103);ctx.beginPath();ctx.moveTo(38,23);ctx.lineTo(35,8);ctx.lineTo(51,18);ctx.lineTo(64,4);ctx.lineTo(77,18);ctx.lineTo(93,8);ctx.lineTo(90,23);ctx.closePath();ctx.fill();const tex=new T.CanvasTexture(cv);const emblem=new T.Mesh(new T.PlaneGeometry(.29,.29),new T.MeshBasicMaterial({map:tex,transparent:true}));emblem.position.set(0,.52,.61);head.add(emblem);
+ const badge=ball(head,gold,0,.52,.53,.13,.08,.04);
+ const cv=document.createElement('canvas');cv.width=cv.height=128;const ctx=cv.getContext('2d');ctx.fillStyle='#17101d';ctx.font='bold 76px Georgia';ctx.textAlign='center';ctx.fillText('S',64,103);ctx.beginPath();ctx.moveTo(38,23);ctx.lineTo(35,8);ctx.lineTo(51,18);ctx.lineTo(64,4);ctx.lineTo(77,18);ctx.lineTo(93,8);ctx.lineTo(90,23);ctx.closePath();ctx.fill();const tex=new T.CanvasTexture(cv);const emblem=new T.Mesh(new T.PlaneGeometry(.29,.29),new T.MeshBasicMaterial({map:tex,transparent:true}));emblem.position.set(0,.52,.61);head.add(emblem);emblem.visible=false;
  ball(root,white,0,-.49,0,.48,.49,.36);ball(root,gold,0,-.48,.29,.26,.24,.1);ball(root,black,0,-.48,.36,.19,.17,.06);ball(root,purple,0,-.48,.42,.07,.07,.02);
  const arms=[],legs=[];
  for(const side of [-1,1]){const arm=new T.Group();arm.position.set(side*.43,-.28,0);root.add(arm);ball(arm,gold,0,0,0,.14,.14,.14);ball(arm,white,side*.15,-.17,0,.15,.25,.15);ball(arm,gold,side*.19,-.35,0,.13,.12,.13);ball(arm,white,side*.21,-.44,.04,.15,.15,.14);arms.push(arm);
  const leg=new T.Group();leg.position.set(side*.23,-.83,0);root.add(leg);ball(leg,gold,0,-.08,0,.13,.18,.13);ball(leg,white,0,-.24,.08,.22,.16,.28);ball(leg,gold,0,-.34,.08,.19,.07,.24);legs.push(leg)}
  legs.forEach(l=>l.visible=false);
- const vehicle=new T.Group();vehicle.position.y=-.94;root.add(vehicle);
- ball(vehicle,gold,0,-.04,0,.84,.31,.56);ball(vehicle,black,0,-.25,0,.75,.22,.48);
- const wheels=[];for(const x of [-.73,.73])for(const z of [-.38,.38]){const w=new T.Group();w.position.set(x,-.22,z);vehicle.add(w);ball(w,black,0,0,0,.19,.32,.32);ball(w,gold,x>0?.15:-.15,0,0,.08,.19,.19);wheels.push(w)}
- ball(vehicle,gold,0,-.09,.68,.85,.22,.32);ball(vehicle,black,0,-.02,.82,.76,.13,.22);for(const x of [-.55,.55])ball(vehicle,purple,x,.1,.52,.1,.08,.07);
+ const vehicle=new T.Group();vehicle.position.y=-.92;root.add(vehicle);
+ const steel=new T.MeshPhysicalMaterial({color:0x60564a,metalness:.75,roughness:.4});
+ const tread=new T.MeshStandardMaterial({color:0x28231f,metalness:.4,roughness:.7});
+ const wheels=[],tracks=[];
+ for(const side of [-1,1]){
+ const track=new T.Group();track.position.set(side*.48,-.13,0);vehicle.add(track);
+ ball(track,tread,0,0,0,.30,.34,.76);
+ for(const z of [-.43,0,.43]){const w=new T.Group();w.position.set(side*.25,0,z);track.add(w);ball(w,steel,0,0,0,.075,.24,.24);ball(w,gold,side*.065,0,0,.045,.13,.13);wheels.push(w)}
+ for(let i=0;i<26;i++){const angle=i*Math.PI*2/26;const shoe=new T.Mesh(new T.BoxGeometry(.57,.095,.15),steel);shoe.position.set(0,.32*Math.sin(angle),.72*Math.cos(angle));shoe.rotation.x=Math.atan2(-.72*Math.sin(angle),.32*Math.cos(angle));track.add(shoe);tracks.push({shoe,angle})}
+ }
+ ball(vehicle,gold,0,.12,0,.48,.25,.52);
+ const chest=document.createElement('canvas');chest.width=256;chest.height=96;const cx=chest.getContext('2d');cx.fillStyle='#ffbf25';cx.fillRect(0,0,256,96);cx.fillStyle='#241a0b';cx.font='bold 55px Arial';cx.textAlign='center';cx.fillText('SANCO',128,65);const label=new T.Mesh(new T.PlaneGeometry(.48,.18),new T.MeshBasicMaterial({map:new T.CanvasTexture(chest)}));label.position.set(0,-.48,.43);root.add(label);
  renderer.domElement.style.cssText='width:100%;height:100%;position:relative;z-index:1;display:block';bot.replaceChildren(renderer.domElement);
  const start=performance.now();let raf;
  function frame(now){if(!bot.isConnected){renderer.dispose();target.dispose();pm.dispose();return}const t=(now-start)/1000;const flying=t<3.55;const wave=Math.max(0,t-3.55);
  root.rotation.y=flying?.38*Math.sin(t*1.8):-.12;root.rotation.z=flying?.035*Math.sin(t*4):0;root.position.y=flying?.025*Math.sin(t*9):0;
  head.rotation.z=.08*Math.sin(t*4);head.rotation.y=.12*Math.sin(t*2.8);eyes.scale.y=(t%1.7>1.55)? .12:1;
- arms[0].rotation.z=flying?-.3+.25*Math.sin(t*9):-.2;arms[1].rotation.z=flying?.4+.22*Math.sin(t*9):1.9+.35*Math.sin(wave*13);legs.forEach((l,i)=>l.rotation.x=flying?.35*Math.sin(t*9+i*Math.PI):0);wheels.forEach(w=>w.rotation.x=Math.min(t,3.55)*8);renderer.render(scene,camera);raf=requestAnimationFrame(frame)}
+ arms[0].rotation.z=flying?-.3+.25*Math.sin(t*9):-.2;arms[1].rotation.z=flying?.4+.22*Math.sin(t*9):1.9+.35*Math.sin(wave*13);legs.forEach((l,i)=>l.rotation.x=flying?.35*Math.sin(t*9+i*Math.PI):0);wheels.forEach(w=>w.rotation.x=Math.min(t,3.55)*8);for(const {shoe,angle} of tracks){const a=angle-Math.min(t,3.55)*4;shoe.position.y=.32*Math.sin(a);shoe.position.z=.72*Math.cos(a);shoe.rotation.x=Math.atan2(-.72*Math.sin(a),.32*Math.cos(a));}renderer.render(scene,camera);raf=requestAnimationFrame(frame)}
  raf=requestAnimationFrame(frame);
 }
 
